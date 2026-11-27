@@ -1,0 +1,497 @@
+---
+title: "Summary 2025T1 Comp App Trans"
+output: html_document
+Author: 6730084521 Chatrphol Ovanonchai (Electrical Eng.) 
+---
+
+# Lecture I : Basic R Data Structure (Lecture 1A + Exercise 01)
+
+## Part I : Basic Vector
+
+> Note ! : All Elements in R start counting from 1 (like in MATLAB)
+
+```{r Vector}
+
+## 1) Operators
+a <- 5 
+b <- 3 
+c <- a + b 
+c # call c
+
+## 2) Vector
+days <- c("Mon",TRUE,1.23442,777) # R vector same as Python list 
+  # naming vector
+names(days) <- c("#1","#2","#3","#4")
+days # vector having name & element
+
+## 3) Sum & Condition Vector
+a2 <- c(1,5,6)
+sum(a2) 
+
+a3 <- c(6,7,8)
+condition_a3 <- ((a3 %% 2) == 0) # get vector of boolean
+  # !! %% is using for checking condition
+
+## 4) Vector Selection (choose element which is in condition)
+a3_even <- a3[condition_a3]
+a3_even
+```
+
+## Part II : Matrix
+
+```{r Matrix}
+
+## 1) Create Matrix with attribute nrow , ncol
+matrixA <- matrix(1:9 , nrow = 3 , ncol = 3 , byrow = TRUE) # byrow = sort by row
+matrixB <- matrix(1:9 , nrow = 3 , ncol = 3)
+
+# see difference
+matrixA ; matrixB
+
+## 2) Create matrix with many vectors together
+name <- c("Meena" , "Maysa" , "Mayja")
+month <- c(3,4,5)
+day <- c("Thu","Fri","Sat")
+
+infoMatrix <- matrix( c(name,month,day) , nrow = 3 , byrow = TRUE) # ncol = 3 automatically (get 3x3 matrix)
+infoMatrix
+
+## 3) names column & row of matrix
+colnames(infoMatrix) <- c("Col1" , "Col2" , "Col3")
+rownames(infoMatrix) <- c("Row1" , "Row2" , "Row3")
+
+infoMatrix # check what've changed
+
+## 4) cbind & rbind
+newInfo <- c("H","I","T")
+cbind( infoMatrix , newInfo ) # bind new column "newInfo" to "infoMatrix"
+rbind( infoMatrix , newInfo ) # bind new row "newInfo" to "infoMatrix"
+# newInfo (vector name) will be col/row names automatically
+
+## rowSums(matrix) , colSums(matrix) can be used too
+
+## 5) Select some column then get stats value
+mean( matrixA[ , 2] ) # select all elements in column 2 then get mean 
+
+## 6) unselect column from matrix using -()
+matrixA[ , -2] # get all row , all column except column 2
+```
+
+## Part III : Factor
+
+Factor = How to "Categorize" Data
+
+> Note : `Level` คือ ลำดับสมาชิกใน Vector ตัวนั้น (อะไรขึ้นก่อนหลัง)\
+> แต่ `Label` คือการเปลี่ยน element ตามสมาขิกใน vector `labels`
+
+```{r Factor}
+## 1) Levels -> Sort data by levels
+genders <-  c("Male" , "Female" , "Male" , "Male" , "Female")
+factor(genders) # sort alphabetically
+
+# we can change attribute "Levels" too 
+genders <- factor(genders , levels = c("Male" , "Female"))
+genders # vecor having factor
+
+## 2) Labels -> Change elements according to "Levels"
+genders_abbrev <- factor(genders , 
+                         levels = c("Male","Female") , 
+                         labels = c("M","F") ) # change name according to "Levels"
+genders_abbrev # levels changed too 
+
+
+## 3) Reverse factor order by : rev( levels() )
+
+## 4) Summary -> get count of data
+summary(genders) # table(genders) guven same result
+
+## 5) Ordered Level Factors
+speed_vector <- c("medium","slow","slow","medium","fast")
+factor_speed_vector <- factor(speed_vector , order = TRUE , levels = c("slow" , "medium" , "fast")) # use order() to order levels in factor
+factor_speed_vector
+```
+
+> Note : สรุปสั้นๆ Factor มีไว้เพื่อเเบ่งกลุ่ม\
+> Level มีไว้เรียงตาม value (normally ตัวอักษร)\
+> Label มีไว้เปลี่ยน เรียงตาม order ได้
+
+# Lecture II : Advanced Data Structures (Lecture 1B + Exercise 02)
+
+## Part I : Dataframe
+
+```{r Basic Dataframe}
+## Load some of built-in dataframes
+data(mtcars)
+
+## 1) see structure & head of dataframe
+head(mtcars)
+str(mtcars)
+
+## 2) summary data using summary(df)
+summary(mtcars) # -> get overall data from dataframe
+```
+
+```{r Basic dataframe (Continued)}
+## 3) create dataframe
+name <- c("Mercury", "Venus", "Earth", 
+          "Mars", "Jupiter", "Saturn", 
+          "Uranus", "Neptune")
+
+type <- c("Terrestrial planet", 
+          "Terrestrial planet", 
+          "Terrestrial planet", 
+          "Terrestrial planet", "Gas giant", 
+          "Gas giant", "Gas giant", "Gas giant")
+
+diameter <- c(0.382, 0.949, 1, 0.532, 
+              11.209, 9.449, 4.007, 3.883)
+
+rotation <- c(58.64, -243.02, 1, 1.03, 
+              0.41, 0.43, -0.72, 0.67)
+
+rings <- c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE)
+
+# create dataframe using data.frame( vectors ) 
+planets_df <- data.frame(name , type , diameter , rotation , rings) 
+planets_df
+
+## 4) select value from dataframe 
+# syntax : dataframe[ row , col ] (no need to use : for select all like in python)
+planets_in_condition <- planets_df[ (planets_df $ 'type' == 'Gas giant') & (planets_df $ 'diameter' > 9 ) , 'name'] 
+planets_in_condition # get vector
+
+# unselect row , col in dataframe (can be used in vector too) using minus 
+planets_df[ -1 , ] # delete first row
+```
+
+```{r Basic Dataframe (Continued)}
+## 5) Subset & Order
+# - subset = choose in condition (cond1 and cond2 and ... and cond_n)
+# - order = sorting data by value 
+
+# subset 
+planets_subset <- subset(planets_df , (rings == TRUE) & (rotation > 0) ) 
+  # subset from dataframe with (cond1 and cond2 ...)
+planets_subset 
+
+# order
+## create order vector
+size_order <- order( planets_df $ 'diameter' ) # decreasing = false  
+planets_df[size_order , ] # row sorted by size order , select all column
+
+## 6) split dataframe
+data(CO2) # load example data
+
+# get random sample (10 elements) with this command
+CO2_some <- CO2[ sample(1:nrow(CO2) , 10) , ] # get row from 1 to last just 10 element , get all column
+CO2_some
+
+CO2_split_by_treatment <- split(CO2_some , f = CO2_some $ "Treatment")
+CO2_split_by_treatment
+# Note : recover data by unsplit( ...entire split cmd...)
+```
+
+## Part II : List
+
+-   Biggest data structure (can contain vector , matrix , dataframe)
+
+```{r Basic List}
+## 1) create list
+my_biggest_list <- list(vec = speed_vector , mat = infoMatrix , dataf = planets_df) # name each data structure
+my_biggest_list
+
+## 2) select element from list
+my_biggest_list['mat'] # got matrix
+my_biggest_list[[1]] # select element 1 (start from 1 = vector)
+
+## 3) splitting vector into list
+my_vector <- c(x=1 , y=2 , y=3 , x=4 , y=5)
+# split vector with names
+vec_split <- split( my_vector , f = names(my_vector) ) # split with factor (which is names)
+vec_split # now it's list
+
+# split vector with new vector
+name_vector <- c("Type1" , "Type2" , "Type1" , "Type2" , "Type1")
+vec_split_by_name <- split(my_vector , f = name_vector)
+vec_split_by_name
+# Note : (drop = TRUE) = get empty group out
+```
+
+# Lecture III : Data Transformation with Base R (Lecture 2A + Exercise 03)
+
+## Part 0 : Cut & Range of Values
+
+```{r Cut & Range}
+my_range <- -10:10 
+# cut by breaks
+cut_1 <- cut(my_range , breaks = 3) # cut range of numbers into 3 ranges
+# cut by number
+cut_2 <- cut(my_range , breaks = c(-10 , -7 , -3 , 5 , 8 , 10)  , right = FALSE) # 6 value , 5 range
+
+# Note : 
+# - right = TRUE -> ( ] , right = FALSE -> [ )
+# - label uses for show data cut
+
+# cut with labels (catogorize data)
+cut_3 <- cut(my_range , breaks = 4 , labels = c("Q1" , "Q2" , "Q3" , "Q4"))
+             
+## check 3 type
+cut_1 
+cut_2
+cut_3
+```
+
+## Part I : Data Import & Cleaning
+
+### Import Library & Read Data
+
+```{r Import library in R}
+if(!require(dplyr))(install.packages("dplyr"))
+if(!require(tidyverse))(install.packages("tidyverse"))
+if(!require(readxl))(install.packages("readxl"))
+
+# 1) read csv using read_csv
+salesData <- read_csv("~/Documents/Intania 108 Courses/Year 2 Semester 1/2101553 Comp App in Transport/Data CAT2025T1/sales.csv")
+
+# 2) read excel file using read_excel
+MLBPlayerData <- read_excel("~/Documents/Intania 108 Courses/Year 2 Semester 1/2101553 Comp App in Transport/Data CAT2025T1/MLBPlayerSalaries.xlsx")
+
+# show some data read
+salesData
+MLBPlayerData
+
+# 3) read external data using read_csv but change edit dl=0 to dl=1 !!!
+```
+
+### Data Cleaning (Unselect NA row)
+
+```{r Data Cleaning}
+# import data 
+play_data <- read_excel("~/Documents/Intania 108 Courses/Year 2 Semester 1/2101553 Comp App in Transport/Data CAT2025T1/play_data.xlsx")
+play_data
+
+# Sol 1 : delete NA in every row using na.omit() 
+play_data_omit_na <- na.omit(play_data)
+play_data_omit_na
+
+# or select row then replace with NA
+
+# Sol 2 : using complete.cases
+play_data_omitted <- play_data[ complete.cases(play_data) , ]  # complete.cases is logical vector (T,F)
+play_data_omitted
+```
+
+### Data Imputation (Replace Data with mean)
+
+-   Clean NA Data by replacing value with `mean` of remaining data
+
+```{r Data Imputation}
+## find row which is NA in RT column
+rowNA <- which( is.na(play_data $ 'RT') ) 
+# replace value wtih mean (remove na while calculate)
+play_data $ "RT"[ rowNA ] <- mean( play_data $ "RT" , na.rm = TRUE)
+play_data # replaced = 0.4963685
+```
+
+## Part II : Table
+
+```{r Table}
+## 1) table function to tabulate data
+
+# --- One Way Table ---
+genders <- c("male" , "female" , "male" , "female" , "female")
+summary(genders) # get overall summary data
+
+table(genders) # get count of data 
+table(genders , exclude = "male") # not including male
+
+# more attributes
+  # - useNA = "ifany" -> count if having NA
+  # - useNA = "always" -> always count 
+
+# --- Two/Three Way Table ---
+gender <- c("Male" , "Female" , "Male" , "Female" , "Male")
+age_group <- c("Junior" , "Senior" , "Senior" , "Junior" , "Junior")
+blood_type <- c("A" , "A" , "B" , "B" , "A")
+
+# create two way table (pivot table)
+two_way_table <- table(gender , age_group)
+two_way_table
+
+# craete three way table (two way with layer)
+three_way_table <- table(gender , age_group , blood_type)
+three_way_table
+```
+
+## Part III : Proportion with `prop.table`
+
+```{r Proportion with prop.table}
+two_way_table # original table
+prop.table(two_way_table) # proportion to 1 
+# margin = 1 -> ratio by rowwise , 2 for columnwise
+prop.table(two_way_table , margin = 1)
+prop.table(two_way_table , margin = 2)
+```
+
+## Part IV : Grouping Data with `xtabs` function
+
+```{r Group Data with xtab}
+# total count with three way table
+three_way_table
+
+# sum all layers with contingency
+total_count <- xtabs(~ gender + age_group , data = three_way_table)
+total_count # created by gender vector and age_group vector
+```
+
+## Part V : Merging Dataframe
+
+```{r Merge Dataframe}
+# create dataframe
+employee_id <- 1:10
+employee_name <- c("Alice", "Bob", "Charlie", "Daniel", "Emma",
+                   "Frank", "George", "Helen", "Isaac", "Jack")
+employee_salary <- sort(round(rnorm(10, mean = 1500, sd = 500)), decreasing = T) # random salary with sd , mean
+employee_age <- sort(round(rnorm(10, mean = 50, sd = 8)), decreasing = T) 
+employee_position <- c("CTO", "CFO", "Administrative", rep("Technician", 7))
+
+# df_1 get 8 first row's info 
+df_1 <- data.frame(id = employee_id[1:8], name = employee_name[1:8],
+                   month_salary = employee_salary[1:8])
+# df_2 get all row except row 5
+df_2 <- data.frame(id = employee_id[-5], name = employee_name[-5],
+                   age = employee_age[-5], position = employee_position[-5])
+
+# display dataframe
+df_1
+df_2
+```
+
+```{r Merge Dataframe (Continued) }
+## Inner merge (Intersection)
+merge(x = df_1 , y = df_2) # 10 -> 8 rows with all data
+
+## Outer Merge (Union)
+merge(x = df_1 , y = df_2 , all = TRUE) # merge both info
+
+# Note : all.x = TRUE (for left join) , all.y = TRUE (for right join)
+```
+
+```{r Merge more than 2 Dataframe}
+# create 3 dataframe
+df_x <- data.frame(id = 1:4, 
+                   year = 1995:1998)
+df_y <- data.frame(id = c(4, 1, 3),
+                   year = c(1998, 1995, 1997), 
+                   age = c(22, 25, 23))
+df_z <- data.frame(id = c(1, 2, 3), 
+                   year = 1995:1997, 
+                   wage = c(1000, 1200, 1600))
+# see 3 dataframe
+df_x 
+df_y
+df_z
+
+## inner join df_x , df_y  df_z
+merge(df_x , merge(df_y , df_z) )
+
+## outer join df_x , df_y , df_z
+merge(df_x , merge(df_y , df_z) , all = TRUE) 
+```
+
+# Lecture IV : Data Transformation with Library `dplyr` (Lecture 2B + Exercise 04)
+
+## Part 0 : Using `%>%` (Pipeline) for Dataframe
+
+```{r Pipeline}
+# Example : Filter Data with Pipeline
+play_data %>% filter(play_data $ 'First_Name' == 'James')
+```
+
+## Part I : `filter()` function
+
+```{r Filter}
+# call built-in data 
+data(diamonds)
+diamonds
+
+## filter data using pipeline
+
+# 1) filter with conditions
+diamonds_ok <- diamonds %>% 
+                  filter(x > 0 , y > 0 , y < 20) # get diamonds dataframe  
+
+diamonds_expensive <- diamonds_ok %>% 
+                          filter( (price / carat) > 10000 ) # clean data
+
+diamonds_goodquality <- diamonds_ok %>%  
+                            filter( cut >= "Good" ) # from levels 
+
+# plot data using ggplot library
+ggplot(diamonds_ok , aes(x,y) ) + 
+  geom_point() + 
+  ggtitle("Diamonds OK")
+
+ggplot(diamonds_expensive , aes(x,y) ) + # we can summarize that expensive diamonds have symmatric 
+  geom_point() + 
+  ggtitle("Expensive Diamonds")
+
+ggplot(diamonds_goodquality , aes(x,y) ) + 
+  geom_point() + 
+  ggtitle("Good Quality Diamonds")
+```
+
+## Part II : Create new column with `mutate()`
+
+```{r Mutate New Column}
+diamonds_symmetry <- diamonds_ok %>% 
+                          mutate( symmetry = abs(x-y) , diagonal = sqrt(x^2 + y^2) ) # colname = info
+diamonds_symmetry
+
+## plot stat bin2d for showing binary stat
+diamonds_symmetry <- diamonds_symmetry %>% filter( abs(symmetry) < 0.2 ) # filter (clean) data
+ggplot( diamonds_symmetry , aes(symmetry) ) + # plot stat binary 2d -> aesthetic y-axis (symmetry) only
+  geom_histogram( binwidth = 0.01 ) # bin
+
+## Note : plot geom_point() for scatter plot
+```
+
+## Part III : Group Wise Summary using `group_by()` & Summarize Data with `summarise()`
+
+-   คำนวณเเยกเเต่ละ group ใช้ `group_by()` , สรุปเเต่ละเเถวจากการ group_by ด้วย `summarise()`
+
+-   คำสั่งที่ใช้บ่อยๆ
+
+    -   Count : `n()` , `n_distinct(x)` (ใช้นับจน.ไม่ซ้ำ)
+
+    -   Middle : `mean(x)` , `median(x)`
+
+    -   Statistical : `sd(x)` , `mad(x)` , `IQR(x)` , `quantile(x)` , `min(x)` , `max(x)` , `nth(x , 2)` (nth root of x)
+
+    -   Summary : `sum()`
+
+```{r Group Wise Summary}
+
+# Ex 1 : count cut , color , clarity
+count_diamond <- diamonds_ok %>% summarise( n_cut = n_distinct(cut) , 
+                                            n_color = n_distinct(color) ,
+                                            n_clarity = n_distinct(clarity) )
+count_diamond # can't use table
+
+# Ex 2 : group & summarise
+sum_clarity <- diamonds_ok %>% 
+                    group_by(clarity) %>% 
+                    summarise( avg_price_per_clarity = mean(price) )
+sum_clarity
+
+# Ex 3 : group by with >1 condition
+cut_depth <- diamonds_ok %>% 
+                filter(depth > 55 , depth < 70) %>% 
+                group_by( cut , depth ) %>% 
+                summarise( count_cut_depth = n() )
+cut_depth
+
+## plot bar 
+ggplot( sum_clarity , aes(clarity , avg_price_per_clarity) ) + 
+  geom_bar( stat = "identity" ) # x-axis is categorical so use identity as stat
+```

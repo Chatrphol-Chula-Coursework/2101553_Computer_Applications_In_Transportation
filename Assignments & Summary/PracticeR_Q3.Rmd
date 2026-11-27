@@ -1,0 +1,58 @@
+---
+title: "Comp App Trans AY2024 Homework"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+
+# ==== First things first ====
+# Set working directory and call packages.
+
+# Check current working directory  
+getwd()
+# Set working directory
+
+# Call required packages, ex. "readxl", "tidyverse"
+if(!require(readxl)){install.packages("readxl")}
+if(!require(tidyverse)){install.packages("tidyverse")}
+
+```
+
+## ==== Question 3 ====
+
+**Step 1:** Import ข้อมูลอัตราเงินเฟ้อของประเทศสหรัฐอเมริกา และสร้างเป็น object ชื่อ Inflation_US จากไฟล์ CSV ซึ่งอยู่ใน Dropbox โดยมี URL ดังนี้
+
+```         
+<https://www.dropbox.com/s/fffeqzozmo1w00w/Inflation_US.csv?dl=0>
+```
+
+ทั้งนี้ ข้อมูลในไฟล์นี้ไม่มีหัวตาราง (header) (0.5 คะแนน)
+
+**Step 2:** ตรวจสอบประเภทของ object ชื่อ Inflation_US ที่สร้างขึ้น (0.5 คะแนน)
+
+**Step 3:** สร้าง matrix ชื่อ Inflation_US_Matrix จาก object ชื่อ Inflation_US โดยให้เรียงข้อมูลตามแถว (byrow) และมีทั้งหมด 22 แถว (0.5 คะแนน)
+
+*Hint: matrix ต้องสร้างจาก vector เท่านั้น*
+
+**Step 4:** กำหนดชื่อแถวให้กับ matrix ชื่อ Inflation_US_Matrix เป็น ปี 2000 ถึง 2021 และ กำหนดชื่อคอลัมน์ให้กับ matrix ชื่อ Inflation_US_Matrix เป็น เดือนมกราคม ถึง ธันวาคม (1 คะแนน)
+
+[*Hint*]{.underline}*: R มี vector ชื่อ month.abb ที่มี element คือ ชื่อเดือนแบบย่อทั้ง 12 เดือน*
+
+**Step 5:** หาอัตราเงินเฟ้อเฉลี่ยของประเทศสหรัฐอเมริกาในแต่ละปี และเก็บค่าไว้ใน object ชื่อ Avg_Inflation_US (0.5 คะแนน)
+
+**Step 6:** เพิ่มคอลัมน์ให้กับ matrix ชื่อ Inflation_US_Matrix เพื่อแสดงอัตราเงินเฟ้อเฉลี่ยของประเทศสหรัฐอเมริกาในแต่ละปี และเปลี่ยนชื่อ header ของคอลัมน์ที่สร้างขึ้นเป็น "Annual_Average" (1 คะแนน)
+
+**Step 7:** สร้างกราฟเส้น (line chart) แสดงอัตราเงินเฟ้อเฉลี่ยของประเทศสหรัฐอเมริกาในแต่ละปี โดยให้กราฟมีสี RGB คือ #FF6666 ความหนาของเส้นกราฟ เท่ากับ 1 pt และตั้งชื่อแกน X ว่า Year แกน Y ว่า Average Inflation Rate (%) (1 คะแนน)
+
+```{r Question 3}
+# Step 1
+
+```
+
+Your name:
+
+Student ID:
+
+==== End-of-File ====

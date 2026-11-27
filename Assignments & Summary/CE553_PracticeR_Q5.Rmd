@@ -1,0 +1,97 @@
+---
+title: "Comp App Trans Homework"
+output:
+  html_document:
+    df_print: paged
+---
+
+## ==== First things first ====
+
+Set working directory and call packages.
+
+```{r setup, include=FALSE}
+
+# Call required packages, ex. "readxl", "tidyverse"
+if(!require(readxl)){install.packages("readxl")}
+if(!require(tidyverse)){install.packages("tidyverse")}
+```
+
+## ==== Question 5 ====
+
+**Step 1:** Import ข้อมูลการสำรวจโครงสร้างพื้นฐานสำหรับรถจักรยานในโครงการ "Bike Baltimore" ของ Department of Transportation ของเมือง Baltimore รัฐ Maryland ประเทศสหรัฐอเมริกา และสร้างเป็น object ชื่อ bike_data จากไฟล์ CSV ซึ่งอยู่ใน Dropbox โดยมี URL ดังนี้ (0.5 คะแนน)
+
+```         
+<https://www.dropbox.com/s/u24c3923o6m5g2a/Bike_Lanes.csv?dl=0>
+```
+
+**Step 2:** เขียนคำสั่งเพื่อหาว่าคอลัมน์ type ของ `bike_data` มีทางจักรยาน (Bike lane) ประเภทใดบ้าง และบันทึกผลใน object ชื่อ `bikelane_type` โดยเรียงลำดับประเภทของทางจักรยาน (Bike lane) ตามตัวอักษรภาษาอังกฤษแบบ ascending order (0.5 คะแนน)
+
+**Step 3:** เปลี่ยนคอลัมน์ type ของ `bike_data` ให้เป็น factor โดยใช้ object ชื่อ `bikelane_type` และเปลี่ยนให้ "SIDEPATH" เป็นประเภทของทางจักรยาน (Bike lane) ลำดับแรก จากนั้นเขียน 1 คำสั่งเพื่อแสดงลำดับประเภทของทางจักรยานของ bike_data (1 คะแนน)
+
+**Step 4:** นับจำนวนข้อมูล (แถวของ bike_data) ตามประเภทของทางจักรยาน และเขียนคำสั่งเพื่อหาว่ามีข้อมูลที่เป็น `NA` ในคอลัมน์ type ของ `bike_data` อยู่เท่าใด (0.5 คะแนน)
+
+**Step 5:** เขียนคำสั่งเพื่อหาว่าข้อมูลใน object ชื่อ `bike_data` ที่มีข้อมูลครบถ้วน (ไม่มี NA ในคอลัมน์ใด ๆ) มีสัดส่วนคิดเป็นร้อยละเท่าใดของจำนวนข้อมูลทั้งหมด (0.5 คะแนน)
+
+**Step 6:** คัดกรองข้อมูลที่เป็น NA ในคอลัมน์ route ออกจาก object ชื่อ `bike_data` และบันทึกผลใน object ชื่อ `have_route` จากนั้นให้นับจำนวนข้อมูลของแต่ละ route ใน `have_route` โดยใช้คำสั่ง `summarize` และ `n()` และแสดงผลในตัวแปรชื่อ `n_obs` และ `meanLength` ตามลำดับ (1 คะแนน)
+
+[ เข้าใจว่าโจทย์น่าจะต้องการให้หา mean คือ ค่าเฉลี่ยของความยาวที่ group by `route` ]
+
+**Step 7:** สร้าง Histogram แสดงการกระจายตัวของความยาวทางจักรยานในเมือง Baltimore ของประเทศสหรัฐอเมริกา จาก object ชื่อ have_route โดยเปลี่ยนความยาวทางจักรยาน (length) ให้เป็น logarithm ฐาน 10 และกำหนดให้กราฟแต่ละแท่งมีสี RGB คือ #69b3a2 มีเส้นขอบสี RGB คือ #e9ecef และให้ชื่อกราฟว่า "Distribution of Bike Lane Lengths" (1 คะแนน)
+
+```{r Question 5}
+
+# Step 1 : read data then store into bike_data
+bike_data <- read.csv("https://www.dropbox.com/s/u24c3923o6m5g2a/Bike_Lanes.csv?dl=1")
+bike_data ## change dl=0 to dl=1 
+
+# Step 2 : create bikelane_type object then sort alphabetically
+bikelane_type <- sort( unique( bike_data $ type ) )
+                  # can't use %>% pipeline Ex bike_data %>% unique( type ) cuz type won't be found
+bikelane_type ## ติด blank "" มา ทำไงดี ?-?
+
+# Step 3 : relevel bikelane_type with "SIDEPATH" first
+relevel( factor(bikelane_type) , ref = "SIDEPATH") # change vector to factor then relevel with reference
+
+# Step 4 : count bike_data by type ,the count NA
+
+## 4.1) clean data from blank to NA 
+bike_data[ bike_data == "" | bike_data == " "] <- NA
+
+## 4.2) count bike_data by type & count NA
+normalBikeType <- bike_data %>% filter(is.na(type) == FALSE) %>% group_by(type) %>% summarise( countType = n() )
+  # filter NOT NA -> group by TYPE , summarise count 
+NoneBikeType <- bike_data %>% filter(is.na(type) == TRUE) %>% group_by(type) %>% summarise( countNAType = n() )
+  # filter only NA -> group by TYPE , summarise count
+
+  # call normalBikeType , NoneBikeType
+normalBikeType
+NoneBikeType
+
+# Step 5 : find percentages of complete row and all row 
+percentageComplete <- sum(complete.cases(bike_data)) / as.numeric(count(bike_data)) * 100
+  # complete.cases() will get logical vector -> get sum & count all then change type to numeric then calculate percentage
+percentageComplete 
+
+# Step 6 : create have_route object then summarise data (n_obs , mean)
+have_route <- bike_data %>% filter(is.na(route) == FALSE)
+
+have_route <- have_route %>% 
+                    group_by(route) %>% 
+                    summarise( n_obs = n() , meanLength = mean(length) ) # mean length of route
+# call dataframe
+have_route
+
+# Step 7 : create histogram (will do solution with using hist() )
+hist( have_route $ meanLength , # column (represent x axis)
+      main = "Distribution of Bike Lane Lengths" , # headers of graph
+      col = "#69b3a2" , # color fill
+      border = "#e9ecef" , # border color
+      xlab = "Mean Length of Route (metres)" ,
+      ylab = "Count") # x-axis label , y-axis labels
+```
+
+Your name: ฉัตรพล โอวานนท์ชัย (Chatrphol Ovanonchai)
+
+Student ID: 6730084521
+
+==== End-of-File ====

@@ -1,0 +1,108 @@
+---
+title: "Comp App Trans AY2024 Homework"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+
+# ==== First things first ====
+# Set working directory and call packages.
+
+# Check current working directory  
+getwd()
+# Set working directory
+
+# Call required packages, ex. "readxl", "tidyverse"
+if(!require(readxl)){install.packages("readxl")}
+if(!require(tidyverse)){install.packages("tidyverse")}
+
+```
+
+## ==== Question 4 ====
+
+**Step 1:** เรียกใช้ R built-in data ชื่อ `USArrests` แล้วสร้างเป็น object ชื่อ crime_wide (0.5 คะแนน)
+
+-   **Murder** Murder arrests (per 100,000)
+
+-   **Assault** Assault arrests (per 100,000)
+
+-   **UrbanPop** Percent of urban population
+
+-   **Rape** Rape arrests (per 100,000)
+
+**Step 2:** แทรกคอลัมน์ที่ 1 ชื่อ State โดยนำ row name ของชุดข้อมูลนี้ มาสร้างเป็นข้อมูลชื่อรัฐทั้ง 50 รัฐของประเทศสหรัฐอเมริกา (0.5 คะแนน)
+
+[*Hint*]{.underline}*: ใช้ฟังก์ชัน* `cbind` *ในการเชื่อม vector เข้าเป็นคอลัมน์ในตาราง*
+
+**Step 3:** แปลง object ชื่อ crime_wide ซึ่งเป็นข้อมูลแบบ wide ให้เป็นข้อมูลแบบ long ด้วยคำสั่ง `pivot_longer` หรือ `gather` โดยเลือกแปลงเฉพาะข้อมูลในคอลัมน์ Murder, Assault และ Rape ตั้งชื่อคอลัมน์ของ key ว่า Attribute และ ตั้งชื่อคอลัมน์ของ value ว่า Rate จากนั้นลบคอลัมน์ UrbanPop และบันทึกผลใน object ชื่อ crime_long (1 คะแนน)
+
+**Step 4:** หาจำนวนคดีทั้งหมด (sum_crime) อัตราการก่อคดีเฉลี่ย (mean_crime) และส่วนเบี่ยงเบนมาตรฐานของจำนวนคดีต่อประชากร 1 แสนคน (sd_crime) ในประเทศสหรัฐอเมริกา[จำแนกตามประเภทของอาชญากรรม]{.underline} และบันทึกผลใน object ชื่อ crime_data (1 คะแนน)
+
+**Step 5:** สร้าง Boxplot จำแนกตามประเภทของอาชญากรรม โดยกำหนดคุณสมบัติของ Boxplot เพิ่มเติม ดังนี้ (1 คะแนน)
+
+-   แสดง Boxplot ของอาชญากรรมประเภท Assault, Rape, Murder เรียงลำดับจากซ้ายไปขวา และสีของ Boxplot ของอาชญากรรมแต่ละประเภทแตกต่างกัน
+
+-   แสดง Outliers (ถ้ามี) ด้วยจุดสีแดง
+
+-   กำหนดค่าความโปรงแสงของ Boxplot เท่ากับ 0.5
+
+-   แสดงชื่อแกน X ว่า "Crime Types" และไม่แสดงชื่อแกน Y
+
+-   แสดง legend ของชุดข้อมูลไว้ไต้กราฟ (Bottom)
+
+**Step 6:** สร้าง Histogram จำแนกตามประเภทของอาชญากรรม โดยกำหนดคุณสมบัติของ Histogram เพิ่มเติม ดังนี้ (1 คะแนน)
+
+-   สีของ Histogram ของอาชญากรรมแต่ละประเภทแตกต่างกัน
+
+-   แต่ละ bin ของ Histogram มีความกว้างเท่ากับ 30
+
+-   Histogram แยกกันเป็น 3 รูป เรียงกันตามแนวตั้ง โดยกำหนดให้ `facet_grid(Attribute ~ .)`
+
+```{r Question 4}
+# Step 1
+crime_wide <- USArrests
+
+# Step 2
+crime_wide <- cbind(State = rownames(crime_wide),crime_wide)
+
+# Step 3
+crime_long <- pivot_longer(crime_wide, 
+                           names_to = "Attribute", 
+                           values_to = "Rate",
+                           c("Murder", "Assault", "Rape")) %>% 
+  select(-UrbanPop)
+
+# Step 4
+crime_data <- crime_long %>% 
+  group_by(Attribute) %>% 
+  summarise(
+    sum_crime = sum(Rate),
+    mean_crime = mean(Rate),
+    sd_crime = sd(Rate)
+  )
+crime_data
+
+# Step 5
+ggplot(crime_long, aes(x = factor(Attribute, levels = c("Assault", "Rape", "Murder")),
+                       y = Rate, 
+                       fill = Attribute)) + 
+  geom_boxplot(outlier.color = "red", alpha = 0.5) + 
+  labs(x = "Crime Types", y = "") + 
+  theme(legend.position = "bottom")
+
+# Step 6
+ggplot(crime_long, aes(x = Rate,
+                       fill = Attribute)) + 
+  geom_histogram(binwidth = 30, col = "white") + 
+  facet_grid(Attribute ~ .)
+#  facet_grid(. ~ Attribute)
+
+```
+
+Your name:
+
+Student ID:
+
+==== End-of-File ====

@@ -1,0 +1,179 @@
+---
+title: "Comp App Trans AY2024 Homework"
+output:
+  html_document:
+    df_print: paged
+  pdf_document: default
+---
+
+## ==== First things first ====
+
+Set working directory and call packages.
+
+```{r}
+# Check current working directory  
+getwd()
+# Set working directory
+setwd("/Users/nubfightformydream/Documents/Intania 108 Courses/Year 2 Semester 1/2101553 Comp App in Transport/")
+
+# Call required packages, ex. "readxl", "tidyverse"
+if(!require(readxl)){install.packages("readxl")}
+if(!require(tidyverse)){install.packages("tidyverse")}
+if(!require(gapminder)){install.packages("gapminder")}
+
+## install more libraries , dplyr
+if(!require(dplyr)){install.packages("dplyr")}
+if(!require(forcats)){install.packages("forcats")}
+if(!require(ggplot2)){install.packages("ggplot2")}
+```
+
+## ==== Question 2 ====
+
+**Step 1:** เรียกใช้ R built-in data ชื่อ gapminder ใน **library(gapminder)** แล้วสร้างเป็น object ชื่อ gap_data (0.5 คะแนน)
+
+-   country factor with 142 levels
+
+-   continent factor with 5 levels
+
+-   year ranges from 1952 to 2007 in increments of 5 years
+
+-   lifeExp life expectancy at birth, in years
+
+-   pop population
+
+-   gdpPercap GDP per capita (US\$, inflation-adjusted)
+
+**Step 2:** นับจำนวนประเทศที่อยู่ในทวีปเอเซีย (Asia) และค่ามัธยฐานของอายุคาดเฉลี่ย (life expectancy) ของทุกประเทศในทวีปเอเซีย (Asia) ในปี 2002 โดยแสดงผลในตัวแปรชื่อ n_countries และ lifeExp_med ตามลำดับ (0.5 คะแนน)
+
+**Step 3:** สร้างตารางสรุปจำนวนประชากร (Pop) และขนาดของเศรษฐกิจ (Total_GDP = pop \* gdpPercap) จำแนกรายทวีป ในปี 2002 โดยเรียงข้อมูลใหม่ตามขนาดของเศรษฐกิจ (Total_GDP) (1 คะแนน)
+
+[*Hint*]{.underline}*: สร้างคอลัมน์ใหม่แสดงขนาดของเศรษฐกิจ (Total GDP) โดยใช้ฟังก์ชัน* `mutate`
+
+**Step 4:** สร้างตารางแสดงค่า GDP per capita ของประเทศ China, Japan และ South Korea ตั้งแต่ปี 1980 โดยแสดงข้อมูลในรูปแบบ wide format กำหนดให้ ปี เป็น row header และชื่อประเทศเป็น column header (1 คะแนน)
+
+[*Hint*]{.underline}*: เปลี่ยนข้อมูลแบบ long ให้เป็นข้อมูลแบบ wide ด้วยคำสั่ง* `pivot_wider` *หรือ* `spread`
+
+**Step 5:** สร้างคอลัมน์ใหม่ให้ object ชื่อ gap_data โดยตั้งชื่อว่า "continent.f" ซึ่งเปลี่ยนลำดับ (level) ของ continent ตามจำนวนข้อมูล (the number of observations) จากน้อยไปหามาก โดยใช้คำสั่ง `fct_infreq()` และ `fct_rev()` จากนั้นเขียน 1 คำสั่งเพื่อแสดงลำดับของทวีปที่มีจำนวนประเทศจากน้อยไปหามาก (1 คะแนน)
+
+**Step 6:** เรียก **library(ggplot2)** จากนั้นสร้าง Barplot [แนวตั้ง]{.underline} แสดงจำนวนประเทศในแต่ละทวีป โดยมีคุณสมบัติของกราฟเพิ่มเติม ดังนี้ (1 คะแนน)
+
+-   เรียงลำดับกราฟจากน้อยไปหามาก (จากซ้ายไปขวา)
+
+-   แสดงสีของแต่ละทวีปแตกต่างกัน โดยกำหนดให้ `scale_fill_brewer(palette = "Spectral")`
+
+-   ไม่แสดง legend ของกราฟ
+
+-   เปลี่ยนชื่อแกน X เป็น "number of countries" และไม่แสดงชื่อแกน Y
+
+```{r Question 2}
+# Step 1 : create gap_data dataframe
+gap_data <- gapminder
+gap_data
+
+# Step 2 : create n_countries , lifeExp_med
+n_countries <- nrow( gap_data[ gap_data $ continent == "Asia" & gap_data $ year == 2002 , "continent"] ) # count using nrow()
+lifeExp_med <- sum( gap_data[ gap_data$continent == "Asia" & gap_data $ year == 2002 , "lifeExp"] ) / n_countries # can't directly use mean() so use sum / count instead
+  
+## call variables
+n_countries 
+lifeExp_med
+
+# Step 3 : pop & total_gdp dataframe (total_gdp means pop * gdpPerCap)
+total_gdp <- gap_data %>% 
+                mutate( Total_GDP = pop * gdpPercap ) %>%  # create new column
+                group_by( continent ) %>% # group by continent
+                filter( year == 2002 ) %>% # filter year
+                summarize( sum(pop) , sum(gdpPercap) , sum(Total_GDP) ) # get sum of all colun with summarize()
+                ## not equal to GDP Per Capita (sum(pop) * GDP_Avg)
+                
+# Step 4 : find GDP Per Capita (total_GDP / population) of China , Japan , South Korea
+                      ## Note : Korea Rep = South Korea , Korea Dem. Rep = North Korea
+GDP_Per_Capita_some_LongFormat <- gap_data %>% 
+                          group_by( country ) %>% 
+                          filter( (year > 1980) & (country %in% c("China","Japan","Korea, Rep.") ) ) %>% 
+                          select( country , year , gdpPercap ) 
+                          
+GDP_Per_Capita_Some_WideFormat <- spread( GDP_Per_Capita_some_LongFormat , key = country, value = gdpPercap) # pivot table
+
+## call dataframe
+GDP_Per_Capita_Some_WideFormat
+
+# Step 5 : continent frequency
+gap_data <- gap_data %>% # select df -> create new column with ...
+                mutate( continent.f = continent %>% fct_infreq() %>% fct_rev() )
+  # check factor frequency then sort levels (descending) -> reverse factor levels by fct_rev (ascending)
+
+## 5) command for calling ascending levels in dataframe
+    ## now , continent.f have factor , we call levels (ascending order)
+countries_count_ascending_grouped_by_continent <- levels( gap_data $ continent.f ) 
+countries_count_ascending_grouped_by_continent # call factor levels
+
+# Step 6 : Barplotting graphs
+library(ggplot2)
+
+## before plotting barplot , have to convert data to table first
+barplot( 
+  sort( table( gap_data $ continent ) , decreasing = FALSE ) ,
+  ## ggplot2::scale_fill_brewer(palette = "Spectral") -> can't fill color
+  main = NA , ## no legend
+  xlab = "number of countries" ,
+  ylab = "" # no y-axis label
+)
+```
+
+```{r 6 Steps : Using Pipeline}
+
+# Step 1 : create gap_data dataframe
+gap_data <- gapminder
+gap_data
+
+# Step 2 : get countries and life expectancy of Asia in 2002
+gap_data %>% 
+      filter( continent == 'Asia' & year == 2002 ) %>%  # filter contidion
+      summarize( countCountries = n_distinct(country) , lifeExp_med = median(lifeExp) ) 
+      # summarize (sum all) data then show [count distinct]
+
+# Step 3 : create total pop & total gdp for each continent in 2002
+gap_data %>%
+      filter( year == 2002) %>% # get data only year 2002
+      group_by(continent) %>% 
+      mutate(Total_GDP = pop * gdpPercap) %>% 
+      summarize( Pop = sum(pop) , SumTotalGDP = sum(Total_GDP) ) %>%  
+      arrange( desc(SumTotalGDP) ) # arrange descending 
+
+# Step 4 : gdpPercap for China , Japan , Korea Rep. from 1980++ then convert long to wide format
+gdpPerCapita_long <- gap_data %>% 
+                        filter(year >= 1980 , 
+                               country %in% c("China","Japan","Korea, Rep.") ) %>% 
+                        select(country , year , gdpPercap) # select column name (country , gdpPercap , year)
+                     
+## convert to Wide format
+gdpPerCapita_wide <- gdpPerCapita_long %>% 
+                        pivot_wider( names_from = "country" , values_from = "gdpPercap" )
+gdpPerCapita_wide
+
+# Step 5 : create "continent frequency" column
+new_gap_data <- gap_data %>%  
+                    filter( year == 2007 ) %>% 
+  #### Key : select only 1 yr from table !!!
+                    mutate( continent.f = fct_rev(fct_infreq(continent)) ) 
+## summarize info using table()
+table( new_gap_data $ continent.f ) # get info
+levels( new_gap_data $ continent.f ) # get levels
+                    
+    ## see that factor in coninent and factor in continent.f is different 
+    ## so we need to relevel factors (normal = sort alphabetically , .f = sort by count)
+
+# Step 6 : plot graph
+ggplot( new_gap_data , aes(x = continent.f , fill = continent.f) ) +
+  geom_bar() + 
+  scale_fill_brewer(palette = "Spectral") + 
+  theme(legend.position = "none") + 
+  labs( x = "number of countries" , y = NULL)
+```
+
+Your name: ฉัตรพล โอวานนท์ชัย (Chatrphol Ovanonchai)
+
+Student ID: 6730084521
+
+==== End-of-File ====

@@ -1,0 +1,123 @@
+---
+title: "Comp App Trans Homework"
+output:
+  html_document:
+    df_print: paged
+---
+
+## ==== First things first ====
+
+Set working directory and call packages.
+
+```{r setup, include=FALSE}
+
+# Call required packages, ex. "readxl", "tidyverse"
+if(!require(readxl)){install.packages("readxl")}
+if(!require(tidyverse)){install.packages("tidyverse")}
+if(!require(dplyr)){install.packages("dplyr")}
+if(!require(ggplot2)){install.packages("ggplot2")}
+```
+
+## ==== Question 6 ====
+
+**Step 1:** เรียกใช้ R built-in data ชื่อ airquality แล้วสร้างเป็น object ชื่อ my_data (0.5 คะแนน)
+
+-   **Ozone** Mean ozone in parts per billion from 13:00 to 15:00 at Roosevelt Island
+
+-   **Solar.R** Solar radiation in Langleys in the frequency band 4000--7700 Angstroms from 08:00 to 12:00 at Central Park
+
+-   **Wind** Average wind speed in miles per hour at 07:00 and 10:00 at LaGuardia Airport
+
+-   **Temp** Maximum daily temperature in degrees Fahrenheit at La Guardia Airport.
+
+**Step 2:** สร้าง object ใหม่ชื่อ my_data_part โดยตัดข้อมูล (observation) ที่ไม่ทราบค่า (NA) ออกจากชุดข้อมูล เลือกเฉพาะคอลัมน์ Month, Ozone และ Temp ของชุดข้อมูล และเรียงข้อมูลใหม่ตามลำดับ ดังนี้ (1 คะแนน)
+
+1.  เดือนจากน้อยไปหามาก (ascending)
+
+2.  ระดับโอโซนจากมากไปหาน้อย (descending)
+
+3.  อุณหภูมิจากน้อยไปหามาก (ascending)
+
+**Step 3:** หาค่าความเร็วลม (Wind) ที่ตรวจวัดได้ทุก ๆ ร้อยละ 20 (0%, 20%, 40%, 60%, 80%, 100%) ของชุดข้อมูล my_data_part (0.5 คะแนน)
+
+[*Hint*]{.underline}*: ใช้ฟังก์ชัน seq เพื่อสร้างอนุกรมของตัวเลข*
+
+> (เข้าใจว่าน่าจะให้หาจาก `my_data` เพราะใน `my_data_part` ไม่มี `wind` column)
+
+**Step 4:** จาก object ชื่อ my_data_part จงหาค่ามัธยฐาน (median) และส่วนเบี่ยงเบนสัมบูรณ์เฉลี่ย (Median absolute deviation) ของระดับโอโซนที่ตรวจวัดได้ (0.5 คะแนน)
+
+**Step 5:** จาก object ชื่อ my_data_part เพิ่มคอลัมน์ชื่อ Month.F โดยเปลี่ยนชุดข้อมูล Month ให้เป็น factor โดยกำหนดให้ลำดับใน factor ให้เรียงตามเดือนในปฏิทิน (May, Jun, Jul, Aug, Sep) (0.5 คะแนน)
+
+**Step 6:** นับจำนวนข้อมูล (count) หาค่าเฉลี่ย (Mean) และส่วนเบี่ยงเบนมาตรฐาน (Standard deviation: SD) ของปริมาณรังสีจากดวงอาทิตย์ (Solar.R) แยกตามรายเดือนของชุดข้อมูลนี้ และบันทึกผลใน object ชื่อ Solar.R.Month (1 คะแนน)
+
+**Step 7:** เรียก **library(ggplot2)** จากนั้นสร้าง Box Plot เพื่อแสดงการกระจายตัวของปริมาณรังสีจากดวงอาทิตย์ (Solar.R) แยกตามรายเดือนของชุดข้อมูล my_data_part โดยกำหนดคุณสมบัติของ Box Plot เพิ่มเติม ดังนี้ (1 คะแนน)
+
+-   สีของ Box Plot แต่ละเดือนแตกต่างกัน โดยกำหนดให้ `scale_fill_brewer(palette="Set1")`
+
+-   Outliers (ถ้ามี) กำหนดเป็นจุดสีแดง
+
+-   ไม่แสดง legend ของชุดข้อมูล
+
+-   แสดง Box Plot ในแนวนอน
+
+-   ให้ชื่อแกนว่า Month และ Solar radiation (Langleys)
+
+```{r Question 6}
+# Step 1 : vuilt-in data 
+my_data <- airquality
+my_data
+
+# Step 2: choose complete row then select some column with sort asc/desc (depend on each col) 
+my_data_part <- my_data %>% 
+                  filter(complete.cases(my_data)) %>% # filter complete row first 
+                  select( Month , Ozone , Temp ) %>% # select
+                  arrange( Month , desc(Ozone) ,  Temp ) # arrange = sort Month -> Ozone (Descending) -> Temp
+
+# Step 3 : find wind data for each 20 percent of data 
+wind_sequence <- seq(0 , 1 , 0.2) # create sequence 0.2 each 
+  # normally , we can summarise dataframe with quantile(x , percentage) for each element -> put vector instead
+wind_cut <- my_data %>% summarise( percentileVector = quantile(Wind , wind_sequence) ) # got df of each 20% of data
+wind_cut_vector <- wind_cut[["percentileVector"]] # transform dataframe to vector
+wind_cut_vector
+
+# Step 4 : find median and MAD of Ozone in my_data_part 
+med_mad_ozone <- my_data_part %>% 
+                    summarise( MedianOzone = median(Ozone) , MADOzone = mad(Ozone) )
+
+med_mad_ozone_vector <- c(med_mad_ozone[["MedianOzone"]] , med_mad_ozone[["MADOzone"]])  ## change to decimal then vector
+med_mad_ozone_vector
+
+# Step 5 : create new column month.F
+my_data_part %>% mutate( month.F = factor(Month , 
+                                          levels = c(5:9) , # levels 5 to 9
+                                          labels = month.abb[5:9] , # labels May to Sep
+                                          ordered = TRUE) )
+my_data_part 
+
+# Step 6 : create R.Solar.Mean object (Solar.R in my_data)
+# R.Solar.Mean <- my_data %>% filter( summarise( n() , mean(Solar.R) , sd(Solar.R) )
+                                    
+## 6.1) clean outliers first 
+Q1_solar <- quantile(my_data $ "Solar.R" , 0.25 , na.rm = TRUE) # remove NA
+Q3_solar <- quantile(my_data $ "Solar.R" , 0.75 , na.rm = TRUE) # remove NA
+
+## 6.2) filter data then summarise data
+solar_data <- my_data %>% 
+                group_by(Month) %>% # group by month 
+                filter( Solar.R > Q1_solar , Solar.R < Q3_solar, !is.na(Solar.R) ) %>% # filter data in range
+                summarise( countSolar = n() , meanSolar = mean(Solar.R) , sdSolar = sd(Solar.R) ) # summarise data
+
+# Step 7 : Box Plot data (Wrong)
+## using ggplot()
+ggplot(solar_data, aes(x = Month, y = meanSolar)) + # plot with ggplot
+  geom_boxplot(aes(fill = as.factor(Month))) + # fill color then plot boxplot
+  coord_flip() + # flip coordinate
+  labs( x = "Month", y = "Solar radiation (Langleys)" ) + # labels
+  scale_fill_brewer(palette="Set1") # get palette
+```
+
+Your name: ฉัตรพล โอวานนท์ชัย (Chatrphol Ovanonchai)
+
+Student ID: 6730084521
+
+==== End-of-File ====
